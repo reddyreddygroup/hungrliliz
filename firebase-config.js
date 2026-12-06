@@ -8,11 +8,11 @@ window.FIREBASE_CONFIG={apiKey: "AIzaSyCp_wPAYhsID1IS3JI9MJYWWe5DY5gFOvM",
   messagingSenderId: "87088810521",
   appId: "1:87088810521:web:3ef05f414990d62131f888",
   measurementId: "G-YKC3Y56T18"};
-window.ADMIN_EMAILS=["chakri@example.com","hanish@example.com"]; // only these can open admin.html
+window.ADMIN_EMAILS=["chakri@hungrillz.com","haneesh@hungrillz.com","lucky@hungrillz.com"]; // only these can open admin.html
 /* RULES
 rules_version='2';
 service cloud.firestore{match /databases/{db}/documents{
- function adm(){return request.auth!=null&&request.auth.token.email in ['chakri@example.com','hanish@example.com'];}
+ function adm(){return request.auth!=null&&request.auth.token.email in ['chakri@hungrillz.com','haneesh@hungrillz.com'];}
  match /orders/{id}{allow read,write: if adm()||(request.auth!=null&&request.auth.token.email=='counter@example.com');}
  match /expenses/{id}{allow read,write: if adm();}
 }}
