@@ -1,82 +1,109 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hungrillz Admin</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0c0e"><title>Hungrillz Admin</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌯</text></svg>">
-<style>
-:root{--bg:#111213;--c:#1a1c20;--b:#2b2f35;--t:#e8eaed;--m:#8b919b;--f:#ff4500;--g:#ffb300;--ok:#22c55e;--r:#ef4444}
-*{box-sizing:border-box;margin:0}body{font-family:system-ui,sans-serif;background:radial-gradient(900px 400px at 70% -10%,#2b1409,transparent 60%),var(--bg);color:var(--t);padding:16px 14px 96px;max-width:640px;margin:auto}
-h1{font-size:22px;margin:4px 0 2px}h2{font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:1px;margin:18px 0 8px}
-.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px;margin-bottom:10px}
-input{width:100%;background:var(--bg);border:1px solid var(--b);border-radius:9px;color:var(--t);padding:11px;font-size:15px;margin-bottom:8px}
-button{font:inherit;cursor:pointer}.pri{width:100%;background:var(--f);color:#fff;border:0;border-radius:9px;padding:12px;font-weight:700}
-.chips{display:flex;gap:6px;margin-bottom:8px}.chips button{flex:1;padding:10px 4px;border-radius:9px;border:1px solid var(--b);background:var(--bg);color:var(--m);font-weight:600}.chips .on{border-color:var(--f);color:var(--f);background:#ff450018}
-.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--b);font-size:14px}.row:last-child{border:0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.k{font-size:11px;color:var(--m)}.v{font-size:22px;font-weight:800}
-.ok{color:var(--ok)}.bad{color:var(--r)}.g{color:var(--g)}.m{color:var(--m);font-size:12px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0c0d0f;border-top:1px solid var(--b);padding-bottom:env(safe-area-inset-bottom)}nav button{flex:1;padding:14px;background:none;border:0;color:var(--m);font-weight:700}nav .on{color:var(--f)}
-.x{background:none;border:0;color:var(--m)}.tag{display:inline-block;background:var(--bg);border-radius:12px;padding:2px 9px;font-size:12px;margin:3px 4px 0 0;color:var(--m)}
-#dlg{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px}#dlg.on{display:flex}#dlg .card{width:100%;max-width:320px}.cv{position:relative;height:230px}[hidden]{display:none!important}
-</style></head><body>
-<div id="setup" class="card" hidden>Open <b>firebase-config.js</b> and paste your Firebase details first.</div>
-<div id="login" class="card" hidden><h1>🌯 Hungrillz Admin</h1><p class="m" style="margin-bottom:12px">Personal login</p><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><button class="pri" onclick="login()">Sign in</button><p id="err" class="bad m" style="margin-top:8px"></p></div>
-<div id="deny" class="card" hidden>This account isn't an admin. <button class="x" onclick="auth.signOut()"><u>Sign out</u></button></div>
+<link rel="stylesheet" href="shared.css"></head><body>
+<div id="setup" class="card" hidden style="margin-top:20px">Open <b>firebase-config.js</b> and paste your Firebase details first.</div>
+<div id="login" class="card" hidden style="margin-top:18vh"><div class="brand" style="margin-bottom:4px">🌯 Hungrillz <span>Admin</span></div><p class="m" style="margin-bottom:14px">Username and password</p><input id="em" placeholder="Username" autocapitalize="off" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocapitalize="off" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><button class="btn" onclick="login()">Sign in</button><p id="err" class="err"></p></div>
+<div id="deny" class="card" hidden style="margin-top:20px">This account isn't an admin. <button class="lnk" onclick="auth.signOut()">Sign out</button></div>
 <div id="app" hidden>
-<div class="row" style="border:0"><h1>🌯 Hungrillz</h1><button class="x" onclick="auth.signOut()"><span id="who" class="m"></span> · Sign out</button></div>
-<section id="ex">
-<h2>Add expense</h2><div class="card">
-<input id="amt" type="number" inputmode="decimal" placeholder="Amount ₹"><input id="note" placeholder="What for? (chicken, gas, rent…)">
-<div class="m" style="margin-bottom:6px">Paid by</div><div class="chips" id="chips"><button data-n="Chakri" class="on">Chakri</button><button data-n="Hanish">Hanish</button><button data-n="Counter">Counter</button><button data-n="Others">Others</button></div>
-<input id="other" placeholder="Name of person who paid" hidden><input id="xdate" type="date">
-<button class="pri" onclick="addExp()">Add expense</button><p id="xerr" class="bad m" style="margin-top:6px"></p></div>
-<h2>Paid by (all time)</h2><div class="card"><div class="cv" style="height:190px"><canvas id="cWho"></canvas></div><div id="byWho"></div></div><h2>Expenses by day</h2><div id="exList"></div></section>
-<section id="net" hidden><div class="chips" id="rng" style="margin-top:8px"><button data-r="7" class="on">7 days</button><button data-r="30">30 days</button><button data-r="0">All</button></div><h2>Overall</h2><div class="grid" id="tot"></div><h2>Sales, expenses &amp; profit</h2><div class="card"><div class="cv"><canvas id="cDay"></canvas></div></div><h2>Profit so far</h2><div class="card"><div class="cv"><canvas id="cCum"></canvas></div></div><h2>Each day</h2><div id="days"></div></section>
-<nav><button id="t1" class="on" onclick="tab('ex')">🧾 Expenses</button><button id="t2" onclick="tab('net')">📊 Net</button><button onclick="location.href='items.html'">🍽 Items</button></nav></div>
-<div id="dlg"><div class="card"><p id="dm" style="margin-bottom:12px"></p><div class="chips"><button onclick="$('dlg').classList.remove('on')">Cancel</button><button class="on" id="dok">Delete</button></div></div></div>
+<div id="load"><div class="sp"></div></div>
+<div class="hdr"><div class="top"><div class="brand">🌯 Hungrillz</div><div class="st" id="st"><i></i><span id="stt">Live</span><span>·</span><span id="who"></span><button class="lnk" onclick="auth.signOut()">Sign out</button></div></div>
+<div class="range" id="rg"><button data-r="today">Today</button><button data-r="7d">7 days</button><button data-r="30d">30 days</button><button data-r="cal" id="rc">📅 Pick</button></div></div>
+<section id="ov" style="margin-top:14px"><div class="card" id="cashChip" onclick="tab('cs')" style="cursor:pointer;margin-bottom:10px"></div>
+ <div class="kpis" id="kOv"></div>
+ <h2 id="mainT">Sales</h2><div class="card"><div class="cv"><canvas id="cMain"></canvas></div></div><div class="card" id="foc" hidden></div>
+ <h2>Breakdown</h2><div class="card"><div class="chips" id="lens"><button data-l="pay" class="on">Payment</button><button data-l="cat">Category</button><button data-l="who">Spenders</button></div><div class="cv"><canvas id="cLens"></canvas></div><div class="hint" id="lensEmpty" hidden>No data for this view in the selected dates</div></div></section>
+<section id="it" hidden style="margin-top:14px"><div style="display:flex;gap:8px"><select id="ig" style="flex:1;margin:0" onchange="IG=this.value;render()"></select><div class="chips" id="im" style="flex:1;margin:0;flex-wrap:nowrap"><button data-m="q" class="on">Sold</button><button data-m="r">Income</button></div></div>
+ <div class="kpis" id="kIt" style="margin-top:12px"></div><h2>Top variations</h2><div class="card"><div class="cv" id="cItBox"><canvas id="cIt"></canvas></div><div id="tIt" style="margin-top:10px"></div></div>
+ <div id="trCard"><h2>Trend</h2><div class="card"><div class="cv"><canvas id="cTr"></canvas></div></div></div></section>
+<section id="ex" hidden style="margin-top:14px"><div class="kpis" id="kEx"></div><h2>Spent by person</h2><div class="card" id="who2"></div>
+ <div id="exChartBox"><div class="card"><div class="chips" id="elens"><button data-e="who" class="on">By person</button><button data-e="cat">By type</button></div><div class="cv"><canvas id="cEx"></canvas></div></div></div>
+ <h2>Expenses</h2><div class="chips" id="ef"><button data-f="all" class="on">All</button><button data-f="Chakri">Chakri</button><button data-f="Hanish">Hanish</button><button data-f="Counter">Counter</button><button data-f="Others">Others</button></div><div id="exList"></div></section>
+<section id="cs" hidden style="margin-top:14px"><div class="card" style="text-align:center"><div class="m">💵 CASH IN COUNTER</div><div class="big" id="csNow">—</div><div class="m" id="csSub"></div></div><div class="card" id="csRows"></div><h2>History</h2><div class="card" id="csLog"></div></section>
+<div class="hint"><span id="reads"></span></div>
+<button class="fab" id="fab" hidden onclick="openSheet('')">＋ Expense</button>
+<nav class="bot"><div><button id="n_ov" class="on" onclick="tab('ov')"><b>📊</b>Overview</button><button id="n_it" onclick="tab('it')"><b>🍽</b>Items</button><button id="n_ex" onclick="tab('ex')"><b>🧾</b>Expenses</button><button id="n_cs" onclick="tab('cs')"><b>💵</b>Cash</button></div></nav>
+<div class="sheet" id="sheet"><div><h3 id="shT">Add expense</h3><input id="amt" type="number" inputmode="decimal" placeholder="Amount ₹"><input id="note" placeholder="What for? (e.g. chicken 5kg)">
+ <div class="m" style="margin-bottom:6px">Type</div><div class="chips" id="cats"></div><div class="m" style="margin-bottom:6px">Paid by</div><div class="chips" id="chips"><button data-n="Chakri" class="on">Chakri</button><button data-n="Hanish">Hanish</button><button data-n="Counter">Counter</button><button data-n="Others">Others</button></div>
+ <input id="other" placeholder="Name of person who paid" hidden><input id="xdate" type="date"><button class="btn" onclick="addExp()">Save</button><div style="display:flex;justify-content:space-between;margin-top:8px"><button class="lnk" onclick="repeatLast()">↻ Same as last</button><button class="lnk" id="delB" hidden onclick="delEx()">Delete</button><button class="lnk" onclick="closeSheets()">Cancel</button></div><p id="xerr" class="err"></p></div></div>
+<div class="sheet" id="cal"><div><h3>Pick dates</h3><div class="chips" id="pre"><button data-p="yest">Yesterday</button><button data-p="mon">This month</button><button data-p="lmon">Last month</button></div>
+ <div style="display:flex;gap:8px"><div style="flex:1"><div class="m">From</div><input type="date" id="cf"></div><div style="flex:1"><div class="m">To</div><input type="date" id="ct"></div></div><div class="m" style="margin-bottom:10px">Same day in both = one day. Up to 1 year at a time.</div><button class="btn" onclick="applyCal()">Show</button></div></div>
+<div class="sheet" id="dlg"><div><h3 id="dm"></h3><div class="chips"><button onclick="closeSheets()">Cancel</button><button class="on" id="dok">Delete</button></div></div></div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
+<script src="firebase-config.js"></script><script src="shared.js"></script>
 <script>
-const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const dk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const ru=n=>'₹'+Math.round(n).toLocaleString('en-IN');
-const COL=['#ff4500','#ffb300','#22c55e','#3b82f6','#a855f7','#06b6d4','#ec4899'],CH={};let R=7;
-let auth,db,orders=[],exps=[],by='Chakri',unsub=[];
-if(!window.FIREBASE_CONFIG||FIREBASE_CONFIG.apiKey==='PASTE'){$('setup').hidden=false;}
-else{firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();
-auth.onAuthStateChanged(u=>{unsub.forEach(f=>f());unsub=[];
-  const ok=!!u&&ADMIN_EMAILS.map(e=>e.toLowerCase()).includes((u.email||'').toLowerCase());
-  $('login').hidden=!!u;$('app').hidden=!ok;$('deny').hidden=!(u&&!ok);if(!ok)return;
-  $('who').textContent=u.email;$('xdate').value=dk();
-  unsub.push(db.collection('orders').onSnapshot(s=>{orders=s.docs.map(d=>d.data());render();}));
-  unsub.push(db.collection('expenses').onSnapshot(s=>{exps=s.docs.map(d=>({id:d.id,...d.data()}));render();}));});}
-function login(){$('err').textContent='';auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(()=>$('err').textContent='Wrong email or password');}
-function tab(t){setTimeout(()=>Object.values(CH).forEach(c=>c.resize()),60);$('ex').hidden=t!=='ex';$('net').hidden=t!=='net';$('t1').classList.toggle('on',t==='ex');$('t2').classList.toggle('on',t==='net');}
-$('chips').onclick=e=>{const n=e.target.dataset.n;if(!n)return;by=n;document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.n===n));$('other').hidden=n!=='Others';};
-function addExp(){const amount=parseFloat($('amt').value),note=$('note').value.trim(),who=by==='Others'?$('other').value.trim():by;
-  if(!(amount>0)||!note||!who){$('xerr').textContent='Enter amount, what it was for, and who paid';return;}
-  db.collection('expenses').add({amount,note,by:who,date:$('xdate').value||dk(),ts:Date.now(),addedBy:auth.currentUser.email})
-   .then(()=>{$('amt').value=$('note').value=$('other').value='';$('xerr').textContent='';}).catch(()=>$('xerr').textContent='Could not save — check your connection');}
-function delExp(id){$('dm').textContent='Delete this expense?';$('dlg').classList.add('on');$('dok').onclick=()=>{$('dlg').classList.remove('on');db.collection('expenses').doc(id).delete();};}
-function render(){const D={},g=d=>D[d]||(D[d]={s:0,p:0,x:0,it:{},ex:[]}),W={};
-  orders.forEach(o=>{const d=g(o.date);if(o.payMethod==='Personal'){d.p+=o.total;return;}d.s+=o.total;(o.items||[]).forEach(i=>d.it[i.name]=(d.it[i.name]||0)+i.qty);});
-  exps.forEach(e=>{const d=g(e.date);d.x+=e.amount;d.ex.push(e);W[e.by]=(W[e.by]||0)+e.amount;});
-  const ks=Object.keys(D).sort().reverse(),S=ks.reduce((a,k)=>a+D[k].s,0),X=ks.reduce((a,k)=>a+D[k].x,0),Pp=ks.reduce((a,k)=>a+D[k].p,0);
-  $('byWho').innerHTML=Object.keys(W).length?Object.entries(W).map(([n,v])=>`<div class="row"><span>${esc(n)}</span><b>${ru(v)}</b></div>`).join(''):'<span class="m">No expenses yet</span>';
-  $('exList').innerHTML=ks.filter(k=>D[k].ex.length).map(k=>`<div class="card"><div class="row"><b>${k}</b><b class="g">${ru(D[k].x)}</b></div>${D[k].ex.sort((a,b)=>b.ts-a.ts).map(e=>`<div class="row"><span>${esc(e.note)}<br><span class="m">${esc(e.by)}</span></span><span>${ru(e.amount)} <button class="x" onclick="delExp('${e.id}')">✕</button></span></div>`).join('')}</div>`).join('');
-  $('tot').innerHTML=`<div class="card"><div class="k">TOTAL SALES</div><div class="v">${ru(S)}</div></div><div class="card"><div class="k">EXPENSES</div><div class="v g">${ru(X)}</div></div><div class="card"><div class="k">NET PROFIT</div><div class="v ${S-X>=0?'ok':'bad'}">${ru(S-X)}</div></div><div class="card"><div class="k">PERSONAL (not sales)</div><div class="v">${ru(Pp)}</div></div>`;
-  $('days').innerHTML=ks.map(k=>{const d=D[k],top=Object.entries(d.it).sort((a,b)=>b[1]-a[1]).slice(0,5);
-   return `<div class="card"><div class="row"><b>${k}</b><b class="${d.s-d.x>=0?'ok':'bad'}">${ru(d.s-d.x)}</b></div><div class="row"><span class="m">Sales</span><span>${ru(d.s)}</span></div><div class="row"><span class="m">Expenses</span><span>${ru(d.x)}</span></div><div class="m" style="margin-top:6px">Top items</div>${top.map(([n,q])=>`<span class="tag">${esc(n)} ×${q}</span>`).join('')||'<span class="m">—</span>'}</div>`;}).join('')||'<span class="m">No data yet</span>';charts(D,W,ks);}
-
-const OR='#ff6a2b',SL='#6b7a8d',GR='#34d399',AX={grid:{color:'rgba(255,255,255,.05)',drawTicks:false},border:{display:false}},NG={grid:{display:false},border:{display:false}};
-if(window.Chart){try{const d=Chart.defaults;d.font.family='system-ui,sans-serif';d.font.size=11;d.color='#8b919b';
-  Object.assign(d.plugins.tooltip,{backgroundColor:'#0c0d0f',borderColor:'#2b2f35',borderWidth:1,padding:10,cornerRadius:8,titleColor:'#e8eaed',bodyColor:'#c4c9d1',usePointStyle:true,boxPadding:4});
-  Object.assign(d.plugins.legend.labels,{usePointStyle:true,boxWidth:7,boxHeight:7});}catch(e){}}
-function mk(id,type,data,opt){if(!window.Chart)return;if(CH[id])CH[id].destroy();CH[id]=new Chart($(id),{type,data,options:Object.assign({maintainAspectRatio:false,interaction:{mode:'index',intersect:false}},opt)});}
-const TT={callbacks:{label:c=>' '+(c.dataset.label?c.dataset.label+': ':c.label+': ')+ru(c.raw)}},Y={...AX,beginAtZero:true,ticks:{maxTicksLimit:5,callback:v=>'₹'+v}};
-function charts(D,W,ks){const v=(R?ks.slice().reverse().slice(-R):ks.slice().reverse()),L=v.map(k=>k.slice(5));
-  mk('cDay','bar',{labels:L,datasets:[{label:'Sales',data:v.map(k=>D[k].s),backgroundColor:OR,borderRadius:3,maxBarThickness:22},{label:'Expenses',data:v.map(k=>D[k].x),backgroundColor:SL,borderRadius:3,maxBarThickness:22},{type:'line',label:'Profit',data:v.map(k=>D[k].s-D[k].x),borderColor:GR,backgroundColor:GR,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.3}]},{scales:{x:NG,y:Y},plugins:{legend:{align:'end'},tooltip:TT}});
-  let c=0;mk('cCum','line',{labels:L,datasets:[{label:'Profit so far',data:v.map(k=>c+=D[k].s-D[k].x),borderColor:GR,backgroundColor:'rgba(52,211,153,.08)',fill:true,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.3}]},{scales:{x:NG,y:{...Y,beginAtZero:false}},plugins:{legend:{display:false},tooltip:TT}});
-  const w=Object.entries(W);mk('cWho','doughnut',{labels:w.map(x=>x[0]),datasets:[{data:w.map(x=>x[1]),backgroundColor:[OR,'#7f8ea3','#5b6778','#434d5c','#a5b0bf'],borderWidth:0,hoverOffset:4}]},{cutout:'76%',interaction:{mode:'nearest'},plugins:{legend:{position:'right'},tooltip:TT}});}
-$('rng').onclick=e=>{const r=e.target.dataset.r;if(r==null)return;R=+r;document.querySelectorAll('#rng button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));render();};
-if(location.hash==='#net')tab('net');
+let TAB='ov',FOC='',LENS='pay',IG='sh',IM='q',EBY='Chakri',ECAT='Chicken',EDIT='',EF='all',ELENS='who',EXN=14;
+const CATS=['Chicken','Veg','Gas','Packaging','Rent','Salary','Other'],CC={Chicken:'#ff6a2b',Veg:'#34d399',Gas:'#fbbf24',Packaging:'#60a5fa',Rent:'#a78bfa',Salary:'#f472b6',Other:'#94a3b8'},PAL=['#ff6a2b','#60a5fa','#34d399','#fbbf24','#a78bfa','#f472b6','#2dd4bf','#94a3b8'];
+const kpi=(k,v,s,c)=>`<div class="kpi"><div class="k">${k}</div><div class="v ${c||''}">${v}</div><small>${s||''}</small></div>`;
+const catFix=i=>(i.c?String(i.c).toLowerCase():'')||((/shawarma/i.test(i.n)&&!/meal/i.test(i.n))?'shawarma':''),fmtT=ms=>new Date(ms).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+function rlabel(){const[f,t]=rng();return RG==='today'?'Today':RG==='7d'?'Last 7 days':RG==='30d'?'Last 30 days':f===t?dlong(f):dl(f)+' – '+dl(t);}
+function tab(t){TAB=t;['ov','it','ex','cs'].forEach(x=>{$(x).hidden=x!==t;$('n_'+x).classList.toggle('on',x===t);});$('fab').hidden=t!=='ex';try{history.replaceState(null,'','#'+t);}catch(e){}render();scrollTo(0,0);}
+function closeSheets(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));}
+document.querySelectorAll('.sheet').forEach(s=>s.onclick=e=>{if(e.target===s)closeSheets();});
+const grp=(id,attr,fn)=>$(id).onclick=e=>{const v=e.target.dataset[attr];if(v==null)return;fn(v);document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset[attr]===v));};
+grp('lens','l',v=>{LENS=v;render();});grp('im','m',v=>{IM=v;render();});grp('elens','e',v=>{ELENS=v;render();});grp('ef','f',v=>{EF=v;EXN=14;render();});
+function openCal(){const[f,t]=rng();$('cf').value=f;$('ct').value=t;$('cal').classList.add('on');}
+$('pre').onclick=e=>{const p=e.target.dataset.p,n=new Date(),y=n.getFullYear(),m=n.getMonth();if(!p)return;
+  const a=p==='yest'?[addD(dk(),-1),addD(dk(),-1)]:p==='mon'?[dk(new Date(y,m,1)),dk()]:[dk(new Date(y,m-1,1)),dk(new Date(y,m,0))];$('cf').value=a[0];$('ct').value=a[1];};
+function applyCal(){const f=$('cf').value;if(!f)return;FOC='';setCal(f,$('ct').value||f);closeSheets();}
+function tot(D,ks){const t={s:0,x:0,p:0,n:0,c:0,u:0};ks.forEach(k=>{const d=D[k];if(!d)return;t.s+=d.s;t.x+=d.x;t.p+=d.p;t.n+=d.n;t.c+=d.c;t.u+=d.u;});return t;}
+function render(){if(!auth)return;$('load').hidden=true;$('rc').textContent=RG==='cal'?rlabel():'📅 Pick';
+  $('st').className='st'+(navigator.onLine&&!S.fromCache?'':' off');$('stt').textContent=navigator.onLine?(S.fromCache?'Syncing…':'Live'):'Offline · saved data';$('reads').textContent='Database reads this visit: '+READS;
+  const D=agg(),ks=keys();({ov:rOv,it:rIt,ex:rEx,cs:rCs})[TAB](D,ks);}
+function rOv(D,ks){const G=k=>D[k]||Z(),t=tot(D,ks),net=t.s-t.x,multi=ks.length>1;if(!D[FOC])FOC='';
+  $('cashChip').innerHTML=S.cnt?`<div class="cardhd" style="margin:0"><span>💵 Cash in counter</span><b style="font-size:20px" class="pos">${ru(S.cnt.cash)}</b></div>`:'<span class="m">💵 Counter cash will show here once the counter syncs</span>';
+  $('kOv').innerHTML=kpi('SALES',ru(t.s),t.n+' orders')+kpi('EXPENSES',ru(t.x),'paid out')+kpi('NET PROFIT',ru(net),'sales − expenses',net>=0?'pos':'neg')+kpi('AVG BILL',ru(t.n?t.s/t.n:0),'per order')+kpi('CASH',ru(t.c),(t.c+t.u?Math.round(t.c/(t.c+t.u)*100):0)+'% of sales')+kpi('UPI',ru(t.u),(t.c+t.u?Math.round(t.u/(t.c+t.u)*100):0)+'% of sales');
+  $('mainT').textContent=multi?'Sales vs expenses · tap a day for details':'Sales by hour · '+rlabel();
+  if(multi){chart('cMain','bar',{labels:ks.map(dl),datasets:[{label:'Sales',data:ks.map(k=>G(k).s),backgroundColor:OR,borderRadius:3,maxBarThickness:22},{label:'Expenses',data:ks.map(k=>G(k).x),backgroundColor:SL,borderRadius:3,maxBarThickness:22},{type:'line',label:'Net',data:ks.map(k=>G(k).s-G(k).x),borderColor:GR,backgroundColor:GR,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.3}]},
+      {scales:{x:NG,y:Y()},plugins:{legend:{align:'end'},tooltip:TT},onClick:(e,el)=>{if(el.length){FOC=ks[el[0].index];rFoc(D);}}});}
+  else{const hr=G(ks[0]).hr,nz=hr.map((v,i)=>v?i:-1).filter(i=>i>=0),a=nz.length?Math.min(...nz):10,b=nz.length?Math.max(...nz):22,hs=[],pk=Math.max(...hr);for(let h=a;h<=b;h++)hs.push(h);
+    chart('cMain','bar',{labels:hs.map(h=>(h%12||12)+(h<12?'am':'pm')),datasets:[{label:'Sales',data:hs.map(h=>hr[h]),backgroundColor:hs.map(h=>pk>0&&hr[h]===pk?OR:'rgba(255,106,43,.35)'),borderRadius:3,maxBarThickness:24}]},{plugins:{legend:{display:false},tooltip:TT},scales:{x:NG,y:Y()}});}
+  rFoc(D);let L=[],V=[],C=[];
+  if(LENS==='pay'){L=['Cash','UPI'];V=[t.c,t.u];C=[OR,'#7f8ea3'];}
+  else if(LENS==='cat'){const m={};ks.forEach(k=>G(k).it.forEach(i=>{const c=catFix(i)||'other';m[c]=(m[c]||0)+i.r;}));Object.entries(m).sort((a,b)=>b[1]-a[1]).forEach(([c,v],i)=>{L.push(c[0].toUpperCase()+c.slice(1));V.push(v);C.push(PAL[i%8]);});}
+  else{const m={};ks.forEach(k=>G(k).ex.forEach(e=>m[e.by]=(m[e.by]||0)+e.amount));Object.entries(m).forEach(([n,v])=>{L.push(n);V.push(v);C.push(pcol(n));});}
+  const sum=V.reduce((a,b)=>a+b,0);$('lensEmpty').hidden=sum>0;
+  chart('cLens','doughnut',{labels:L,datasets:[{data:V,backgroundColor:C,borderWidth:0,hoverOffset:4}]},{cutout:'68%',interaction:{mode:'nearest'},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>' '+c.label+': '+ru(c.raw)+' ('+Math.round(c.raw/(sum||1)*100)+'%)'}}}});}
+function rFoc(D){const d=FOC&&D[FOC];$('foc').hidden=!d;if(!d)return;const m={};d.it.forEach(i=>m[i.n]=(m[i.n]||0)+i.q);const top=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5),t=d.s-d.x;
+  $('foc').innerHTML=`<div class="cardhd"><b>${dlong(FOC)}</b><button class="lnk" onclick="FOC='';render()">Close</button></div><div class="eq">Sales ${ru(d.s)} − Expenses ${ru(d.x)} = <b class="${t>=0?'pos':'neg'}">${ru(t)}</b><br>Cash ${ru(d.c)} · UPI ${ru(d.u)} · ${d.n} orders</div>${top.map(([n,q])=>`<span class="tag">${esc(n)} ×${q}</span>`).join('')}`;}
+function rIt(D,ks){const all=[];ks.forEach(k=>(D[k]?D[k].it:[]).forEach(i=>all.push({...i,k})));
+  const prods=[...new Set(all.filter(x=>x.v).map(x=>x.n))].sort(),opts='<option value="sh">All shawarmas (all flavours together)</option><option value="all">All items (totals only)</option>'+prods.map(n=>`<option value="p:${esc(n)}">${esc(n)} · by flavour</option>`).join(''),sel=$('ig');
+  if(sel.dataset.o!==opts){sel.innerHTML=opts;sel.dataset.o=opts;}if(![...sel.options].some(o=>o.value===IG))IG='sh';sel.value=IG;
+  const byVar=IG!=='all',f=IG==='sh'?i=>catFix(i)==='shawarma':IG==='all'?()=>true:i=>i.n===IG.slice(2),g=all.filter(f),mp=new Set(g.map(x=>x.n)).size>1,m={};
+  g.forEach(i=>{const key=byVar?(mp?i.n+' · ':'')+(i.v||'Original'):i.n,r=m[key]||(m[key]={n:key,q:0,r:0});r.q+=i.q;r.r+=i.r;});
+  const rows=Object.values(m).sort((a,b)=>b[IM]-a[IM]),TQ=rows.reduce((s,r)=>s+r.q,0),TR=rows.reduce((s,r)=>s+r.r,0),T=rows.reduce((s,r)=>s+r[IM],0)||1,bd={};
+  g.forEach(i=>bd[i.k]=(bd[i.k]||0)+i[IM]);const bk=Object.entries(bd).sort((a,b)=>b[1]-a[1])[0],nm=IG==='sh'?'shawarmas':IG==='all'?'all items':IG.slice(2);
+  $('kIt').innerHTML=kpi('SOLD',TQ,nm)+kpi('INCOME',ru(TR),nm)+kpi('AVG PRICE',ru(TQ?TR/TQ:0),'per piece')+kpi('BEST DAY',bk?dl(bk[0]):'—',bk?(IM==='q'?bk[1]+' sold':ru(bk[1])):'');
+  const top=rows.slice(0,12);$('cItBox').style.height=Math.max(120,top.length*30+30)+'px';
+  chart('cIt','bar',{labels:top.map(r=>r.n),datasets:[{data:top.map(r=>r[IM]),backgroundColor:'rgba(255,106,43,.9)',hoverBackgroundColor:OR,borderRadius:3,maxBarThickness:18}]},{indexAxis:'y',interaction:{mode:'nearest',axis:'y',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+top[c.dataIndex].q+' sold · '+ru(top[c.dataIndex].r)}}},scales:{x:{...AX,beginAtZero:true,ticks:{maxTicksLimit:5,callback:v=>IM==='r'?'₹'+v:v}},y:{...NG,ticks:{autoSkip:false,color:'#c4c9d1'}}}});
+  $('tIt').innerHTML=rows.map((r,i)=>`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><span>${i+1}. ${esc(r.n)}</span><span>${r.q} sold · ${ru(r.r)} <span class="m">${Math.round(r[IM]/T*100)}%</span></span></div><div class="bar"><i style="width:${r[IM]/T*100}%;background:${OR}"></i></div></div>`).join('')||'<span class="m">No sales for this selection</span>';
+  $('trCard').hidden=ks.length<2;if(ks.length>1)chart('cTr','line',{labels:ks.map(dl),datasets:[{label:IM==='q'?'Sold':'Income',data:ks.map(k=>g.filter(x=>x.k===k).reduce((a,x)=>a+x[IM],0)),borderColor:OR,backgroundColor:'rgba(255,106,43,.1)',fill:true,borderWidth:2,pointRadius:2,pointHoverRadius:5,tension:.3}]},{scales:{x:NG,y:Y(IM==='r'?null:v=>v)},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+(IM==='r'?ru(c.raw):c.raw+' sold')}}}});}
+function rEx(D,ks){const[f,t]=rng(),ex=S.exps.filter(e=>e.date>=f&&e.date<=t),G=k=>D[k]||Z(),W={},cn={};ex.forEach(e=>{W[e.by]=(W[e.by]||0)+e.amount;cn[e.by]=(cn[e.by]||0)+1;});
+  const XT=ex.reduce((a,e)=>a+e.amount,0),ws=Object.entries(W).sort((a,b)=>b[1]-a[1]),sales=tot(D,ks).s;
+  $('kEx').innerHTML=kpi('EXPENSES',ru(XT),ex.length+' entries')+kpi('PER DAY',ru(XT/ks.length),'average')+kpi('NET PROFIT',ru(sales-XT),'sales − expenses',sales-XT>=0?'pos':'neg')+kpi('LARGEST',ru(Math.max(0,...ex.map(e=>e.amount))),'single entry');
+  $('who2').innerHTML=ws.map(([n,v])=>`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><span><i class="dot" style="background:${pcol(n)}"></i>${esc(n)} <span class="m">· ${cn[n]} ${cn[n]>1?'entries':'entry'}</span></span><b>${ru(v)}</b></div><div class="bar"><i style="width:${XT?v/XT*100:0}%;background:${pcol(n)}"></i></div></div>`).join('')||'<span class="m">No expenses in these dates</span>';
+  $('exChartBox').hidden=!(ks.length>1&&ex.length);
+  if(ks.length>1&&ex.length){const ds=ELENS==='who'?[...new Set(ex.map(e=>e.by))]:[...new Set(ex.map(e=>e.cat||'Other'))],key=e=>ELENS==='who'?e.by:(e.cat||'Other');
+    chart('cEx','bar',{labels:ks.map(dl),datasets:ds.map(q=>({label:q,data:ks.map(k=>G(k).ex.filter(e=>key(e)===q).reduce((a,e)=>a+e.amount,0)),backgroundColor:ELENS==='who'?pcol(q):(CC[q]||'#94a3b8'),borderRadius:2,maxBarThickness:24}))},{scales:{x:{...NG,stacked:true},y:{...Y(),stacked:true}},plugins:{legend:{align:'end'},tooltip:TT}});}
+  const flt=e=>EF==='all'||(EF==='Others'?!['Chakri','Hanish','Counter'].includes(e.by):e.by===EF),days=ks.slice().reverse().filter(k=>G(k).ex.some(flt)||(RG==='today'&&k===ks[0]));
+  $('exList').innerHTML=days.slice(0,EXN).map(k=>{const d=G(k),l=d.ex.filter(flt),sm=l.reduce((a,e)=>a+e.amount,0),net=d.s-d.x;
+    return `<div class="card day"><div class="hd"><b>${dlong(k)}</b><span class="n">${ru(sm)}</span></div><div class="eq">Sales ${ru(d.s)} − Expenses ${ru(d.x)} = <b class="${net>=0?'pos':'neg'}">${ru(net)}</b></div>${l.sort((a,b)=>b.ts-a.ts).map(e=>`<div class="row rw" onclick="openSheet('${e.id}')"><span><i class="dot" style="background:${CC[e.cat]||pcol(e.by)}"></i>${esc(e.note)} <span class="m">· ${esc(e.by)}${e.cat?' · '+esc(e.cat):''}</span></span><b>${ru(e.amount)}</b></div>`).join('')||'<div class="m">No expenses</div>'}</div>`;}).join('')+(days.length>EXN?`<button class="chips" style="width:100%;display:block"><span onclick="EXN+=14;render()" style="display:block;padding:12px;color:var(--f);font-weight:700">Show more days</span></button>`:'')||'<div class="card m">Nothing here yet</div>';}
+function rCs(){const c=S.cnt;$('csNow').textContent=c?ru(c.cash):'—';$('csSub').textContent=c?'Updated '+fmtT(c.ts)+' · live from the counter':'Waiting for the counter to sync. Open the counter app online once.';
+  $('csRows').innerHTML=c?[['Opening cash (set at closing)',c.base],['+ Cash from customers',c.sales],['± Cash in / out',c.adj]].map(([k,v])=>`<div class="row"><span>${k}</span><b>${ru(v)}</b></div>`).join('')+`<div class="m" style="margin-top:6px">Counting since ${fmtT(new Date(c.since).getTime())}</div>`:'<span class="m">No data yet</span>';
+  $('csLog').innerHTML=c&&c.log&&c.log.length?c.log.slice().reverse().map(l=>`<div class="row"><span>${esc(l.txt)}</span><span class="m">${fmtT(new Date(l.t).getTime())}</span></div>`).join(''):'<span class="m">No history yet</span>';}
+function catChips(){$('cats').innerHTML=CATS.map(c=>`<button data-c="${c}" class="${c===ECAT?'on':''}">${c}</button>`).join('');}
+$('cats').onclick=e=>{if(e.target.dataset.c){ECAT=e.target.dataset.c;catChips();}};
+$('chips').onclick=e=>{const n=e.target.dataset.n;if(!n)return;EBY=n;document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.n===n));$('other').hidden=n!=='Others';};
+function setBy(n){const known=['Chakri','Hanish','Counter'].includes(n);EBY=known?n:'Others';document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.n===EBY));$('other').hidden=known;$('other').value=known?'':n;}
+function openSheet(id){EDIT=id;const e=id&&S.exps.find(x=>x.id===id);$('shT').textContent=e?'Edit expense':'Add expense';$('delB').hidden=!e;$('xerr').textContent='';
+  $('amt').value=e?e.amount:'';$('note').value=e?e.note:'';$('xdate').value=e?e.date:dk();ECAT=e&&e.cat||'Chicken';setBy(e?e.by:'Chakri');catChips();$('sheet').classList.add('on');}
+function repeatLast(){const l=S.exps.slice().sort((a,b)=>b.ts-a.ts)[0];if(!l)return;$('amt').value=l.amount;$('note').value=l.note;ECAT=l.cat||'Other';setBy(l.by);catChips();}
+function addExp(){const amount=parseFloat($('amt').value),note=$('note').value.trim(),by=EBY==='Others'?$('other').value.trim():EBY;
+  if(!(amount>0)||!note||!by){$('xerr').textContent='Enter amount, what it was for, and who paid';return;}const d={amount,note,by,cat:ECAT,date:$('xdate').value||dk()};
+  const p=EDIT?db.collection('expenses').doc(EDIT).update(d):db.collection('expenses').add({...d,ts:Date.now(),addedBy:(auth.currentUser||{}).email||''});closeSheets();p.catch(()=>{});}
+function delEx(){const id=EDIT;closeSheets();$('dm').textContent='Delete this expense?';$('dlg').classList.add('on');$('dok').onclick=()=>{closeSheets();db.collection('expenses').doc(id).delete();};}
+boot(render);const h=location.hash.slice(1);if(['it','ex','cs'].includes(h))tab(h);
 </script></body></html>
